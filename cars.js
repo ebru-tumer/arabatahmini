@@ -10,6 +10,8 @@ const CARS = Object.entries({
   "Ford": "B-Max,C-Max,EcoSport,Fiesta,Focus,Fusion,Ka,Kuga,Mondeo,Mustang,Puma,Ranger",
   "Honda": "Accord,City,Civic,CR-V,HR-V,Jazz",
   "Hyundai": "Accent,Bayon,Elantra,Getz,i10,i20,i30,ix35,Kona,Santa Fe,Tucson",
+  "Ferrari": "488,F8,Roma",
+  "Lamborghini": "Aventador,Huracan,Urus",
   "Jeep": "Avenger,Compass,Grand Cherokee,Renegade,Wrangler",
   "Kia": "Ceed,Cerato,Picanto,Rio,Sorento,Sportage,Stonic,XCeed",
   "Mazda": "2,3,6,CX-3,CX-5,MX-5",
