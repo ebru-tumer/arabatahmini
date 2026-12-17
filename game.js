@@ -39,7 +39,34 @@ function startLights() {
   setTimeout(() => box.remove(), 1700);
 }
 
+// Start sesi tarayıcıda üretilir: her ışıkta bir bip, ışıklar sönünce uzun ve tiz "başla" sesi.
+let audio;
+function tone(freq, at, length, volume, type = "square") {
+  const osc = audio.createOscillator(), gain = audio.createGain();
+  const t = audio.currentTime + at;
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(volume, t + .01);
+  gain.gain.setValueAtTime(volume, t + length - .05);
+  gain.gain.linearRampToValueAtTime(0, t + length);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(t);
+  osc.stop(t + length);
+}
+
+function startSound() {
+  try {
+    audio ||= new AudioContext();
+    audio.resume();
+    for (let i = 0; i < 5; i++) tone(620, i * .2, .11, .09);
+    tone(1240, 1.35, .7, .11);
+    tone(620, 1.35, .7, .05, "sawtooth");
+  } catch {} // Ses desteklenmiyorsa oyun sessiz devam eder.
+}
+
 function start(selected) {
+  startSound();
   startLights();
   enter(selected, 0);
   next();

@@ -127,3 +127,6 @@ header, #menu .mode, #message, input, #history li { backdrop-filter: blur(6px); 
 /* Geniş ekranda oran korunur; dar telefonda pist kenarları görünsün diye yandan sıkıştırılır. */
 @media (min-aspect-ratio: 1/1) { body { background-size: auto, max(100vw, 178dvh) max(100dvh, 56.25vw), auto; } }
 @media (max-aspect-ratio: 1/1) { body { background-size: auto, 210% 100%, auto; } }
+
+/* Fotoğraf ve tahmin alanı birlikte, dikeyde ortada durur. */
+#game { justify-content: center; }
