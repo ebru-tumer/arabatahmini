@@ -187,5 +187,5 @@ $("home").addEventListener("click", () => {
 document.querySelectorAll(".mode").forEach(b => {
   if (PHOTOS.some(p => p.mode === b.dataset.mode)) return;
   b.disabled = true;
-  b.querySelector("span").textContent = "Fotoğraflar hazırlanıyor, çok yakında.";
+  b.querySelector("span span").textContent = "Fotoğraflar hazırlanıyor, çok yakında.";
 });

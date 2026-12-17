@@ -17,14 +17,22 @@
         <div class="gauge"><b id="best">0</b><small>rekor</small></div>
       </div>
     </header>
+    <div class="flag"></div>
 
     <section id="menu">
+      <svg class="sign" viewBox="0 0 64 68" aria-hidden="true">
+        <path d="M8 4q12 7 24 0 12 7 24 0l5 12q-7 9-3 22-4 20-26 28C10 58 2 46 6 38q4-13-3-22z" fill="#ece9e2"/>
+        <path d="M9 22h46" stroke="#171b24" stroke-width="2"/>
+        <g fill="#171b24" font-family="'Racing Sans One', sans-serif" text-anchor="middle"><text x="32" y="18" font-size="10">YOL</text><text x="32" y="50" font-size="26">66</text></g>
+      </svg>
       <p class="lead">Motorları ısıt: bu hangi araba?</p>
       <button class="mode" type="button" data-mode="wheel">
-        <strong>Direksiyon</strong><span>Sadece direksiyona bakarak tanı.</span>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="5"/><path d="M5 22h14M29 22h14M24 29v15"/></svg>
+        <span><strong>Direksiyon</strong><span>Sadece direksiyona bakarak tanı.</span></span>
       </button>
       <button class="mode" type="button" data-mode="detail">
-        <strong>Detay Avcısı</strong><span>Far, stop, ızgara... Küçük bir parçadan tanı.</span>
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="15"/><path d="M32 32l11 11M13 18q3-6 9-6"/></svg>
+        <span><strong>Detay Avcısı</strong><span>Far, stop, ızgara... Küçük bir parçadan tanı.</span></span>
       </button>
     </section>
 
@@ -48,6 +56,14 @@
       <ul id="history"></ul>
     </section>
   </main>
+  <svg class="scenery" viewBox="0 0 800 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="610" cy="92" r="30" fill="#e9b44c" opacity=".35"/>
+    <path fill="#3a2f3d" d="M0 150V100l30-4 10-30h70l12 34 28 6 20 44zM520 150l40-34 14-52h26l8 26h30l10-18h34l18 46 40 8 60 24z"/>
+    <path fill="#2e2735" d="M150 150l60-28 8-26h46l10 30 50 24zM330 150q30-4 46-40 6 22 20 40zM420 150q24-6 36-34 4 20 16 34z"/>
+    <rect y="150" width="800" height="40" fill="#13161d"/>
+    <path d="M0 170h800" stroke="#e9b44c" stroke-width="3" stroke-dasharray="28 22" opacity=".55"/>
+    <g transform="translate(96 132)"><path d="M10 0h6l8 26H2z" fill="#c4713f"/><path d="M7 10h12l2 7H5z" fill="#ece9e2"/><rect y="26" width="26" height="4" rx="1" fill="#c4713f"/></g>
+  </svg>
   <script src="cars.js"></script>
   <script src="photos.js"></script>
   <script src="game.js"></script>
