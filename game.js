@@ -63,6 +63,7 @@ function next() {
   $("photo").style.opacity = 0;
   $("photo").src = car.url;
   $("credit").textContent = car.license ? `Fotoğraf: ${car.author || "bilinmiyor"}, ${car.license} (kırpılmış olabilir)` : "";
+  lights(TRIES);
   say(`${TRIES} tahmin hakkın var.`);
   $("history").replaceChildren();
   $("answer").hidden = false;
@@ -77,6 +78,11 @@ function say(text, kind = "") {
   $("message").className = kind;
 }
 
+// Vites ışıkları: kalan hak sayısı ("win" hepsini mor yakar).
+function lights(state) {
+  $("shift").dataset.state = state;
+}
+
 function status() {
   $("streak").textContent = streak;
   $("best").textContent = load(`kaccaov-${mode}`);
@@ -84,6 +90,7 @@ function status() {
 
 function finish(won, text) {
   over = true;
+  lights(won ? "win" : 0);
   streak = won ? streak + 1 : 0;
   if (streak > load(`kaccaov-${mode}`)) save(`kaccaov-${mode}`, streak);
   say(`${text} ${nameOf(car)}`, won ? "win" : "lose");
@@ -111,10 +118,13 @@ function submit(guess) {
   const correct = sameBrand && same(guess.model) === same(car.model);
   const item = document.createElement("li");
   item.textContent = `${correct ? "✅" : sameBrand ? "🟡" : "❌"} ${nameOf(guess)}`;
+  item.className = correct ? "hit" : sameBrand ? "near" : "miss";
+  item.title = nameOf(guess);
   $("history").prepend(item);
   $("guess").value = "";
   close();
   tries--;
+  lights(tries);
 
   if (correct) finish(true, "Doğru!");
   else if (tries === 0) finish(false, "Bilemedin. Cevap:");
