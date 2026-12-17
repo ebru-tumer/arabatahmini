@@ -106,7 +106,9 @@ function finish(won, text) {
 function submit(guess) {
   if (over) return;
   const sameBrand = guess.brand === car.brand;
-  const correct = sameBrand && guess.model === car.model;
+  // Fiat Egea, yurt dışında Tipo adıyla satılır: ikisi de doğru sayılır.
+  const same = model => (model === "Tipo" ? "Egea" : model);
+  const correct = sameBrand && same(guess.model) === same(car.model);
   const item = document.createElement("li");
   item.textContent = `${correct ? "✅" : sameBrand ? "🟡" : "❌"} ${nameOf(guess)}`;
   $("history").prepend(item);
