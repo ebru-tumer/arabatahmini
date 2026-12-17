@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kaççaov: Araba Tahmin Oyunu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Chakra+Petch:wght@500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1><button id="home" type="button"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M15 0 2 18h8l-3 14 15-20h-9z"/></svg>KAÇÇAOV</button></h1>
+      <div id="stats" hidden>
+        <div class="gauge"><b id="streak">0</b><small>seri</small></div>
+        <div class="gauge"><b id="best">0</b><small>rekor</small></div>
+      </div>
+    </header>
+
+    <section id="menu">
+      <p class="lead">Motorları ısıt: bu hangi araba?</p>
+      <button class="mode" type="button" data-mode="wheel">
+        <strong>Direksiyon</strong><span>Sadece direksiyona bakarak tanı.</span>
+      </button>
+      <button class="mode" type="button" data-mode="detail">
+        <strong>Detay Avcısı</strong><span>Far, stop, ızgara... Küçük bir parçadan tanı.</span>
+      </button>
+    </section>
+
+    <section id="game" hidden>
+      <figure>
+        <div class="frame"><img id="photo" alt="Tahmin edilecek araba" referrerpolicy="no-referrer"></div>
+        <figcaption id="credit"></figcaption>
+      </figure>
+
+      <p id="message" role="status"></p>
+
+      <div id="answer">
+        <div class="box">
+          <input id="guess" type="text" placeholder="Marka veya model yaz..." autocomplete="off" autocapitalize="off" spellcheck="false"
+                 role="combobox" aria-expanded="false" aria-controls="suggestions">
+          <ul id="suggestions" role="listbox" hidden></ul>
+        </div>
+        <button id="skip" type="button">Pas</button>
+      </div>
+      <button id="next" class="go" type="button" hidden>Sonraki ➜</button>
+      <ul id="history"></ul>
+    </section>
+  </main>
+  <script src="cars.js"></script>
+  <script src="photos.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
