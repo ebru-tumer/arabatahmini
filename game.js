@@ -167,6 +167,12 @@ function render() {
     list.append(li);
   }
   list.hidden = false;
+  // Altta yer varsa öneriler aşağı açılır ve fotoğrafı kapatmaz.
+  const input = $("guess").getBoundingClientRect();
+  const below = (window.visualViewport?.height ?? innerHeight) - input.bottom - 10;
+  const down = below >= 130;
+  list.classList.toggle("down", down);
+  list.style.maxHeight = `${Math.min(230, down ? below : input.top - 10)}px`;
   $("guess").setAttribute("aria-expanded", "true");
   list.children[active]?.scrollIntoView({ block: "nearest" });
 }

@@ -101,3 +101,9 @@ button:disabled { opacity: .45; cursor: default; }
 #history li { padding: 0 5px; background: var(--panel); border-bottom: 3px solid var(--yellow); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
 #history li.hit { border-color: var(--purple); }
 #history li.near { border-color: var(--green); }
+
+/* Tahmin alanı fotoğrafın hemen altında: fotoğraf boşluğu doldurmaz, kalan yer alta gider. */
+figure { flex: none; }
+.stage { display: block; flex: none; container-type: normal; }
+.frame { width: min(100%, (100dvh - 260px) * 4 / 3); margin: 0 auto; }
+#suggestions.down { top: calc(100% + 4px); bottom: auto; }
