@@ -107,3 +107,19 @@ figure { flex: none; }
 .stage { display: block; flex: none; container-type: normal; }
 .frame { width: min(100%, (100dvh - 260px) * 4 / 3); margin: 0 auto; }
 #suggestions.down { top: calc(100% + 4px); bottom: auto; }
+
+/* Gece pisti atmosferi */
+body { background: linear-gradient(#05070cb0, #05070c55 60%, #05070c99), url(track.svg) center bottom / cover no-repeat, #05070c; }
+header, #menu .mode, #message, input, #history li { backdrop-filter: blur(6px); }
+.mode, .mode:hover:enabled { background: #10151ddd; }
+.mode:hover:enabled { background: #1b222bee; }
+/* Start ışıkları: beş kırmızı yanar, hepsi birden söner. */
+#startlights { position: fixed; z-index: 5; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; background: #05070ccc; pointer-events: none; animation: lightsout .25s 1.35s forwards; }
+#startlights i { width: 42px; height: 42px; border-radius: 50%; background: #2a0d10; border: 4px solid #11151b; box-shadow: 0 0 0 2px #2b313b; animation: lamp .01s forwards; }
+#startlights i:nth-child(2) { animation-delay: .2s; }
+#startlights i:nth-child(3) { animation-delay: .4s; }
+#startlights i:nth-child(4) { animation-delay: .6s; }
+#startlights i:nth-child(5) { animation-delay: .8s; }
+@keyframes lamp { to { background: #ff2a33; box-shadow: 0 0 0 2px #2b313b, 0 0 28px #ff2a33; } }
+@keyframes lightsout { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { #startlights { display: none; } }

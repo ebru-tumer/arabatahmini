@@ -29,7 +29,18 @@ function enter(selected, count) {
   $("stats").hidden = false;
 }
 
+// Mod seçilince kısa start ışığı gösterisi (tıklamayı engellemez).
+function startLights() {
+  const box = document.createElement("div");
+  box.id = "startlights";
+  box.innerHTML = "<i></i>".repeat(5);
+  document.getElementById("startlights")?.remove();
+  document.body.append(box);
+  setTimeout(() => box.remove(), 1700);
+}
+
 function start(selected) {
+  startLights();
   enter(selected, 0);
   next();
 }
