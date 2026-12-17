@@ -5,22 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sağ Koltuk 👸 Araba Tahmin Oyunu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Chakra+Petch:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,700;1,700;1,900&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
     <header>
-      <h1><button id="home" type="button"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M15 0 2 18h8l-3 14 15-20h-9z"/></svg>SAĞ KOLTUK 👸</button></h1>
+      <h1><button id="home" type="button">SAĞ KOLTUK 👸</button></h1>
       <div id="stats" hidden>
-        <div class="gauge"><b id="streak">0</b><small>seri</small></div>
-        <div class="gauge"><b id="best">0</b><small>rekor</small></div>
+        <div class="stat"><b id="streak">0</b><small>seri</small></div>
+        <div class="stat"><b id="best">0</b><small>rekor</small></div>
       </div>
     </header>
-    <div class="flag"></div>
 
     <section id="menu">
-      <p class="lead">Motorları ısıt: bu hangi araba?</p>
+      <p class="lead">Mod seç · Bu hangi araba?</p>
       <button class="mode" type="button" data-mode="wheel">
         <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="5"/><path d="M5 22h14M29 22h14M24 29v15"/></svg>
         <span><strong>Direksiyon</strong><span>Sadece direksiyona bakarak tanı.</span></span>
@@ -51,30 +50,6 @@
       <ul id="history"></ul>
     </section>
   </main>
-  <svg class="scenery" viewBox="0 0 800 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <circle cx="610" cy="92" r="30" fill="#e9b44c" opacity=".35"/>
-    <path fill="#3a2f3d" d="M0 150V100l30-4 10-30h70l12 34 28 6 20 44zM520 150l40-34 14-52h26l8 26h30l10-18h34l18 46 40 8 60 24z"/>
-    <path fill="#2e2735" d="M150 150l60-28 8-26h46l10 30 50 24zM330 150q30-4 46-40 6 22 20 40zM420 150q24-6 36-34 4 20 16 34z"/>
-    <rect y="150" width="800" height="40" fill="#13161d"/>
-    <path d="M0 170h800" stroke="#e9b44c" stroke-width="3" stroke-dasharray="28 22" opacity=".55"/>
-    <!-- Gece benzinliği ve yarış arabası: özgün çizim -->
-    <g opacity=".5">
-      <path d="M190 62h170l10 12H180z" fill="#6f9fc4"/>
-      <path d="M205 74v76M345 74v76" stroke="#8d93a3" stroke-width="6"/>
-      <rect x="232" y="108" width="20" height="42" rx="3" fill="#c4554d"/><rect x="236" y="114" width="12" height="10" fill="#ece9e2"/>
-      <rect x="292" y="108" width="20" height="42" rx="3" fill="#c4554d"/><rect x="296" y="114" width="12" height="10" fill="#ece9e2"/>
-      <rect x="222" y="44" width="106" height="18" rx="9" fill="#171b24" stroke="#e9b44c" stroke-width="2"/>
-      <text x="275" y="57" text-anchor="middle" font-family="'Racing Sans One', sans-serif" font-size="12" fill="#e9b44c">BENZİN</text>
-      <g transform="translate(424 112)">
-        <path d="M4 28q0-10 16-12l18-2q14-14 34-14t32 15l26 5q10 3 8 14l-3 4H6z" fill="#c4554d"/>
-        <path d="M46 14q10-9 24-9v10zM76 5q14 1 24 11l-24-1z" fill="#171b24"/>
-        <path d="M2 14h18v5H6z" fill="#c4554d"/>
-        <path d="M58 19 50 29h8l-3 9 14-13h-8l4-6z" fill="#e9b44c"/>
-        <g fill="#0d0f14" stroke="#8d93a3" stroke-width="3"><circle cx="32" cy="36" r="10"/><circle cx="110" cy="36" r="10"/></g>
-      </g>
-    </g>
-    <g transform="translate(96 132)"><path d="M10 0h6l8 26H2z" fill="#c4713f"/><path d="M7 10h12l2 7H5z" fill="#ece9e2"/><rect y="26" width="26" height="4" rx="1" fill="#c4713f"/></g>
-  </svg>
   <script src="cars.js"></script>
   <script src="photos.js"></script>
   <script src="game.js"></script>
