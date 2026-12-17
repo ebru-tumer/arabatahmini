@@ -17,15 +17,20 @@ const load = key => { try { return Number(localStorage.getItem(key)) || 0; } cat
 const save = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
 
 let mode, deck = [], car, tries, over, streak, matches = [], active = 0;
+let round; // yenilemede aynı yerden devam etmek için: fotoğraf, seri, tahminler
 
-function start(selected) {
+function enter(selected, count) {
   mode = selected;
   deck = [];
   car = null;
-  streak = 0;
+  streak = count;
   $("menu").hidden = true;
   $("game").hidden = false;
   $("stats").hidden = false;
+}
+
+function start(selected) {
+  enter(selected, 0);
   next();
 }
 
@@ -56,8 +61,10 @@ function frame() {
   img.style.opacity = 1;
 }
 
-function next() {
-  car = draw();
+function next(photo) {
+  car = photo?.url ? photo : draw();
+  round = { mode, url: car.url, streak, guesses: [], skipped: false };
+  keep();
   tries = TRIES;
   over = false;
   $("photo").style.opacity = 0;
@@ -71,6 +78,22 @@ function next() {
   $("guess").value = "";
   close();
   status();
+}
+
+// Sekme açık kaldığı sürece saklanır; F5 aynı ekrana döner.
+function keep() {
+  try { sessionStorage.setItem("sagkoltuk", JSON.stringify(round)); } catch {}
+}
+
+function resume() {
+  let saved;
+  try { saved = JSON.parse(sessionStorage.getItem("sagkoltuk")); } catch {}
+  const photo = saved && PHOTOS.find(p => p.url === saved.url && p.mode === saved.mode);
+  if (!photo) return;
+  enter(saved.mode, saved.streak);
+  next(photo);
+  saved.guesses.forEach(submit);
+  if (saved.skipped) skip();
 }
 
 function say(text, kind = "") {
@@ -125,6 +148,8 @@ function submit(guess) {
   close();
   tries--;
   lights(tries);
+  round.guesses.push({ brand: guess.brand, model: guess.model });
+  keep();
 
   if (correct) finish(true, "Doğru!");
   else if (tries === 0) finish(false, "Bilemedin. Cevap:");
@@ -191,7 +216,12 @@ $("guess").addEventListener("keydown", e => {
   }
 });
 document.addEventListener("click", e => { if (!e.target.closest(".box")) close(); });
-$("skip").addEventListener("click", () => finish(false, "Pas geçtin. Cevap:"));
+function skip() {
+  round.skipped = true;
+  keep();
+  finish(false, "Pas geçtin. Cevap:");
+}
+$("skip").addEventListener("click", skip);
 $("next").addEventListener("click", next);
 $("photo").addEventListener("load", frame);
 document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => start(b.dataset.mode)));
@@ -199,6 +229,8 @@ $("home").addEventListener("click", () => {
   $("menu").hidden = false;
   $("game").hidden = true;
   $("stats").hidden = true;
+  round = null;
+  keep();
 });
 
 // Fotoğrafı olmayan mod henüz seçilemez.
@@ -207,3 +239,5 @@ document.querySelectorAll(".mode").forEach(b => {
   b.disabled = true;
   b.querySelector("span span").textContent = "Fotoğraflar hazırlanıyor, çok yakında.";
 });
+
+resume();
