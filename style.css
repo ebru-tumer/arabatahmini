@@ -109,7 +109,7 @@ figure { flex: none; }
 #suggestions.down { top: calc(100% + 4px); bottom: auto; }
 
 /* Gece pisti atmosferi */
-body { background: linear-gradient(#05070cb0, #05070c55 60%, #05070c99), url(track.svg) center bottom / cover no-repeat, #05070c; }
+body { background: linear-gradient(#05070c80, #05070c20 50%, #05070c80), url(track.svg) center / cover no-repeat, #05070c; }
 header, #menu .mode, #message, input, #history li { backdrop-filter: blur(6px); }
 .mode, .mode:hover:enabled { background: #10151ddd; }
 .mode:hover:enabled { background: #1b222bee; }
@@ -123,3 +123,7 @@ header, #menu .mode, #message, input, #history li { backdrop-filter: blur(6px); 
 @keyframes lamp { to { background: #ff2a33; box-shadow: 0 0 0 2px #2b313b, 0 0 28px #ff2a33; } }
 @keyframes lightsout { to { opacity: 0; visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { #startlights { display: none; } }
+
+/* Geniş ekranda oran korunur; dar telefonda pist kenarları görünsün diye yandan sıkıştırılır. */
+@media (min-aspect-ratio: 1/1) { body { background-size: auto, max(100vw, 178dvh) max(100dvh, 56.25vw), auto; } }
+@media (max-aspect-ratio: 1/1) { body { background-size: auto, 210% 100%, auto; } }
