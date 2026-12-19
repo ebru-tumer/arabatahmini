@@ -331,3 +331,7 @@ document.querySelectorAll(".mode").forEach(b => {
 });
 
 resume();
+
+// Fotoğrafı sürükleyip tam halini görmeyi engelle.
+for (const type of ["dragstart", "contextmenu"])
+  document.querySelector(".frame").addEventListener(type, e => e.preventDefault());
