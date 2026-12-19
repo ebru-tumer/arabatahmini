@@ -130,3 +130,10 @@ header, #menu .mode, #message, input, #history li { backdrop-filter: blur(6px); 
 
 /* Fotoğraf ve tahmin alanı birlikte, dikeyde ortada durur. */
 #game { justify-content: center; }
+
+/* Nesil seçenekleri: cevap kutusunun yerine geçer */
+#genpick { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; }
+#genpick[hidden] { display: none; }
+#genpick button { padding: 9px 8px; font: italic 700 .95rem var(--cond); letter-spacing: .04em; clip-path: var(--slant); background: var(--panel-2); }
+#genpick button:hover:enabled { background: var(--line); }
+#genpick button:disabled { text-decoration: line-through; }

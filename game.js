@@ -16,12 +16,13 @@ const shuffle = list => {
 const load = key => { try { return Number(localStorage.getItem(key)) || 0; } catch { return 0; } };
 const save = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
 
-let mode, deck = [], car, tries, over, streak, matches = [], active = 0;
+let mode, car, tries, over, streak, matches = [], active = 0;
 let round; // yenilemede aynı yerden devam etmek için: fotoğraf, seri, tahminler
 
 function enter(selected, count) {
   mode = selected;
-  deck = [];
+  bag = [];
+  queues = {};
   car = null;
   streak = count;
   $("menu").hidden = true;
@@ -72,11 +73,21 @@ function start(selected) {
   next();
 }
 
-// Deste bitince yeniden karılır; oyun hiç bitmez.
+// Tetris torbası: torbada her model bir kez bulunur. Hepsi çıkmadan hiçbiri tekrar gelmez,
+// torba bitince yeniden karılır. Bir modelin fotoğrafları da kendi içinde sırayla dolaşır.
+let bag = [], queues = {};
 function draw() {
-  if (!deck.length) deck = shuffle(PHOTOS.filter(p => p.mode === mode));
-  if (car && deck.length > 1 && nameOf(deck.at(-1)) === nameOf(car)) deck.unshift(deck.pop());
-  return deck.pop();
+  const pool = PHOTOS.filter(p => p.mode === mode);
+  if (!bag.length) {
+    bag = shuffle([...new Set(pool.map(nameOf))]);
+    // Yeni torba, bir önceki torbanın son modeliyle başlamasın.
+    if (car && bag.length > 1 && bag.at(-1) === nameOf(car)) bag.unshift(bag.pop());
+  }
+  // Mümkünse art arda aynı marka gelmesin.
+  const i = bag.findLastIndex(n => !car || !n.startsWith(car.brand + " "));
+  const name = bag.splice(i < 0 ? bag.length - 1 : i, 1)[0];
+  if (!queues[name]?.length) queues[name] = shuffle(pool.filter(p => nameOf(p) === name));
+  return queues[name].pop();
 }
 
 // crop: [x, y, genişlik] — fotoğrafın yüzdesi olarak gösterilecek 4:3 alan.
@@ -112,6 +123,7 @@ function next(photo) {
   say(`${TRIES} tahmin hakkın var.`);
   $("history").replaceChildren();
   $("answer").hidden = false;
+  $("genpick").hidden = true;
   $("next").hidden = true;
   $("guess").value = "";
   close();
@@ -154,7 +166,9 @@ function finish(won, text) {
   lights(won ? "win" : 0);
   streak = won ? streak + 1 : 0;
   if (streak > load(`kaccaov-${mode}`)) save(`kaccaov-${mode}`, streak);
-  say(`${text} ${nameOf(car)}`, won ? "win" : "lose");
+  const gen = car.gen && gensOf(car) ? ` · ${labelOf(car, car.gen)}` : "";
+  say(`${text} ${nameOf(car)}${gen}`, won ? "win" : "lose");
+  $("genpick").hidden = true;
   frame();
   if (car.page) {
     const link = document.createElement("a");
@@ -171,7 +185,45 @@ function finish(won, text) {
   $("next").focus();
 }
 
+// Nesil/versiyon sorusu: model doğruysa ve fotoğrafın nesli biliniyorsa seçenekler gösterilir.
+const gensOf = photo => (photo.gen && GENS[nameOf(photo)]) || null;
+const labelOf = (photo, id) => gensOf(photo)?.find(x => x.id === id)?.label || id;
+
+function askGen() {
+  const options = gensOf(car);
+  $("answer").hidden = true;
+  const box = $("genpick");
+  box.replaceChildren(...options.map(o => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = o.label;
+    b.dataset.id = o.id;
+    b.addEventListener("click", () => pick(o.id));
+    return b;
+  }));
+  box.hidden = false;
+  say("Model doğru! Şimdi nesli seç.", "win");
+}
+
+function pick(id) {
+  if (over || $("genpick").hidden) return;
+  const right = id === car.gen;
+  const item = document.createElement("li");
+  item.textContent = `${right ? "✅" : "❌"} ${labelOf(car, id).split(" (")[0]}`;
+  item.className = right ? "hit" : "miss";
+  $("history").prepend(item);
+  round.guesses.push({ gen: id });
+  keep();
+  if (right) return finish(true, "Doğru!");
+  $("genpick").querySelector(`[data-id="${id}"]`).disabled = true;
+  tries--;
+  lights(tries);
+  if (tries === 0) finish(false, "Bilemedin. Cevap:");
+  else say(`Model doğru, nesil yanlış. ${tries} hakkın kaldı.`, "lose");
+}
+
 function submit(guess) {
+  if (guess.gen) return pick(guess.gen);
   if (over) return;
   const sameBrand = guess.brand === car.brand;
   // Fiat Egea, yurt dışında Tipo adıyla satılır: ikisi de doğru sayılır.
@@ -184,13 +236,13 @@ function submit(guess) {
   $("history").prepend(item);
   $("guess").value = "";
   close();
-  tries--;
-  lights(tries);
   round.guesses.push({ brand: guess.brand, model: guess.model });
   keep();
+  if (correct) return gensOf(car) ? askGen() : finish(true, "Doğru!");
 
-  if (correct) finish(true, "Doğru!");
-  else if (tries === 0) finish(false, "Bilemedin. Cevap:");
+  tries--;
+  lights(tries);
+  if (tries === 0) finish(false, "Bilemedin. Cevap:");
   else say(`${sameBrand ? "Marka doğru, model yanlış." : "Yanlış."} ${tries} hakkın kaldı.`, "lose");
 }
 
