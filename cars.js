@@ -17,7 +17,7 @@ const CARS = Object.entries({
   "Mazda": "2,3,6,CX-3,CX-5,MX-5",
   "Mercedes-Benz": "A Serisi,B Serisi,C Serisi,CLA,CLS,E Serisi,G Serisi,GLA,GLC,GLE,S Serisi,AMG GT",
   "Mini": "Cooper,Countryman,Clubman,John Cooper Works",
-  "Mitsubishi": "ASX,Colt,L200,Lancer,Outlander,Space Star",
+  "Mitsubishi": "ASX,Colt,L200,Lancer,Outlander,Space Star,Lancer Evolution",
   "Nissan": "Juke,Micra,Navara,Note,Qashqai,X-Trail,Juke Nismo,GT-R",
   "Opel": "Adam,Astra,Corsa,Crossland,Grandland,Insignia,Meriva,Mokka,Vectra,Zafira",
   "Peugeot": "106,107,206,207,208,301,307,308,407,508,2008,3008,5008",
