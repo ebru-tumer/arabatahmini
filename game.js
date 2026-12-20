@@ -4,6 +4,12 @@ const $ = id => document.getElementById(id);
 const norm = text => text.toLocaleLowerCase("tr").replace(/ı/g, "i")
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const nameOf = car => `${car.brand} ${car.model}`;
+// "Bu arabanın neresi?" modu: tahmin edilen şey araba değil, parçanın adı.
+const partOf = id => PARTS.find(p => p.id === id);
+const partName = id => { const p = partOf(id); return p ? `${p.tr} (${p.en})` : id; };
+const isPart = () => mode === "part";
+const labelFor = item => (item.id ? partName(item.id) : nameOf(item));
+const keyOf = photo => (isPart() ? photo.part : nameOf(photo));
 const shuffle = list => {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {
@@ -28,6 +34,7 @@ function enter(selected, count) {
   $("menu").hidden = true;
   $("game").hidden = false;
   $("stats").hidden = false;
+  $("guess").placeholder = isPart() ? "Parça adı yaz (Türkçe / English)..." : "Marka veya model yaz...";
 }
 
 // Mod seçilince kısa start ışığı gösterisi (tıklamayı engellemez).
@@ -79,14 +86,14 @@ let bag = [], queues = {};
 function draw() {
   const pool = PHOTOS.filter(p => p.mode === mode);
   if (!bag.length) {
-    bag = shuffle([...new Set(pool.map(nameOf))]);
-    // Yeni torba, bir önceki torbanın son modeliyle başlamasın.
-    if (car && bag.length > 1 && bag.at(-1) === nameOf(car)) bag.unshift(bag.pop());
+    bag = shuffle([...new Set(pool.map(keyOf))]);
+    // Yeni torba, bir önceki torbanın son sorusuyla başlamasın.
+    if (car && bag.length > 1 && bag.at(-1) === keyOf(car)) bag.unshift(bag.pop());
   }
-  // Mümkünse art arda aynı marka gelmesin.
-  const i = bag.findLastIndex(n => !car || !n.startsWith(car.brand + " "));
+  // Mümkünse art arda aynı marka gelmesin (parça modunda marka önemsiz).
+  const i = isPart() ? -1 : bag.findLastIndex(n => !car || !n.startsWith(car.brand + " "));
   const name = bag.splice(i < 0 ? bag.length - 1 : i, 1)[0];
-  if (!queues[name]?.length) queues[name] = shuffle(pool.filter(p => nameOf(p) === name));
+  if (!queues[name]?.length) queues[name] = shuffle(pool.filter(p => keyOf(p) === name));
   return queues[name].pop();
 }
 
@@ -167,7 +174,7 @@ function finish(won, text) {
   streak = won ? streak + 1 : 0;
   if (streak > load(`kaccaov-${mode}`)) save(`kaccaov-${mode}`, streak);
   const gen = car.gen && gensOf(car) ? ` · ${labelOf(car, car.gen)}` : "";
-  say(`${text} ${nameOf(car)}${gen}`, won ? "win" : "lose");
+  say(isPart() ? `${text} ${partName(car.part)}${car.brand ? ` · ${nameOf(car)}` : ""}` : `${text} ${nameOf(car)}${gen}`, won ? "win" : "lose");
   $("genpick").hidden = true;
   frame();
   if (car.page) {
@@ -225,26 +232,30 @@ function pick(id) {
 function submit(guess) {
   if (guess.gen) return pick(guess.gen);
   if (over) return;
-  const sameBrand = guess.brand === car.brand;
+  const part = isPart();
+  const sameBrand = !part && guess.brand === car.brand;
   // Fiat Egea, yurt dışında Tipo adıyla satılır: ikisi de doğru sayılır.
   const same = model => (model === "Tipo" ? "Egea" : model);
-  const correct = sameBrand && same(guess.model) === same(car.model);
+  const correct = part ? guess.part === car.part : sameBrand && same(guess.model) === same(car.model);
+  const text = part ? partName(guess.part) : nameOf(guess);
   const item = document.createElement("li");
-  item.textContent = `${correct ? "✅" : sameBrand ? "🟡" : "❌"} ${nameOf(guess)}`;
+  item.textContent = `${correct ? "✅" : sameBrand ? "🟡" : "❌"} ${text}`;
   item.className = correct ? "hit" : sameBrand ? "near" : "miss";
-  item.title = nameOf(guess);
+  item.title = text;
   $("history").prepend(item);
   $("guess").value = "";
   close();
-  round.guesses.push({ brand: guess.brand, model: guess.model });
+  round.guesses.push(part ? { part: guess.part } : { brand: guess.brand, model: guess.model });
   keep();
-  if (correct) return gensOf(car) ? askGen() : finish(true, "Doğru!");
+  if (correct) return !part && gensOf(car) ? askGen() : finish(true, "Doğru!");
 
   tries--;
   lights(tries);
   if (tries === 0) finish(false, "Bilemedin. Cevap:");
   else say(`${sameBrand ? "Marka doğru, model yanlış." : "Yanlış."} ${tries} hakkın kaldı.`, "lose");
 }
+
+const choose = item => submit(item.id ? { part: item.id } : item);
 
 function close() {
   matches = [];
@@ -256,12 +267,14 @@ function suggest() {
   const words = norm($("guess").value).split(" ").filter(Boolean);
   if (!words.length) return close();
   // Yazılan her parça, marka veya model adındaki bir kelimenin başıyla eşleşmeli.
-  matches = CARS.filter(car => {
-    const name = norm(nameOf(car));
+  const fits = name => {
     const parts = name.split(" ");
-    const joined = name.replace(/ /g, "");
-    return joined.startsWith(words.join("")) || words.every(w => parts.some(p => p.startsWith(w)));
-  });
+    return name.replace(/ /g, "").startsWith(words.join("")) || words.every(w => parts.some(p => p.startsWith(w)));
+  };
+  // Parça modunda Türkçe ad, İngilizce ad ve takma adların hepsi aranır.
+  matches = isPart()
+    ? PARTS.filter(p => [p.tr, p.en, ...p.alias].some(n => fits(norm(n))))
+    : CARS.filter(car => fits(norm(nameOf(car))));
   active = 0;
   render();
 }
@@ -271,14 +284,14 @@ function render() {
   list.replaceChildren(...matches.map((car, i) => {
     const li = document.createElement("li");
     li.role = "option";
-    li.textContent = nameOf(car);
+    li.textContent = labelFor(car);
     li.setAttribute("aria-selected", i === active);
-    li.addEventListener("click", () => submit(car));
+    li.addEventListener("click", () => choose(car));
     return li;
   }));
   if (!matches.length) {
     const li = document.createElement("li");
-    li.textContent = "Eşleşen araba yok";
+    li.textContent = isPart() ? "Eşleşen parça yok" : "Eşleşen araba yok";
     list.append(li);
   }
   list.hidden = false;
@@ -302,7 +315,7 @@ $("guess").addEventListener("keydown", e => {
     render();
   } else if (e.key === "Enter") {
     e.preventDefault();
-    submit(matches[active]);
+    choose(matches[active]);
   }
 });
 document.addEventListener("click", e => { if (!e.target.closest(".box")) close(); });

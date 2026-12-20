@@ -1,5 +1,17 @@
 // Nesil/versiyon seçenekleri: "Marka Model": [{ id, label }]. Fotoğrafın `gen` alanı bu id'lerden biridir.
 const GENS = {
+ "Subaru Forester": [ { "id": "SF", "label": "SF (1997–2002)" }, { "id": "SG", "label": "SG (2002–2008)" }, { "id": "SH", "label": "SH (2008–2012)" }, { "id": "SJ", "label": "SJ (2012–2018)" }, { "id": "SK", "label": "SK (2018–2024)" }, { "id": "SL", "label": "SL (2024–)" }
+ ],
+ "Subaru BRZ": [ { "id": "ZC6", "label": "ZC6 (2012–2020)" }, { "id": "ZD8", "label": "ZD8 (2021–)" }
+ ],
+ "Lexus RX": [ { "id": "XU10", "label": "XU10 (1998–2003)" }, { "id": "XU30", "label": "XU30 (2003–2009)" }, { "id": "AL10", "label": "AL10 (2009–2015)" }, { "id": "AL20", "label": "AL20 (2015–2022)" }, { "id": "AL30", "label": "AL30 (2022–)" }
+ ],
+ "Lexus NX": [ { "id": "AZ10", "label": "AZ10 (2014–2021)" }, { "id": "AZ20", "label": "AZ20 (2021–)" }
+ ],
+ "Land Rover Defender": [ { "id": "Classic", "label": "Classic (1983–2016)" }, { "id": "L663", "label": "L663 (2020–)" }
+ ],
+ "Land Rover Range Rover Evoque": [ { "id": "L538", "label": "L538 (2011–2018)" }, { "id": "L551", "label": "L551 (2018–)" }
+ ],
  "Renault Clio": [ { "id": "I", "label": "I (1990–1998)" }, { "id": "II", "label": "II (1998–2005)" }, { "id": "III", "label": "III (2005–2012)" }, { "id": "IV", "label": "IV (2012–2019)" }, { "id": "V", "label": "V (2019–)" }
  ],
  "Renault Megane": [ { "id": "I", "label": "I (1995–2002)" }, { "id": "II", "label": "II (2002–2008)" }, { "id": "III", "label": "III (2008–2016)" }, { "id": "IV", "label": "IV (2016–2022)" }, { "id": "E-Tech", "label": "E-Tech Electric (2022–)" }
