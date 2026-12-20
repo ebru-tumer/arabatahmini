@@ -76,7 +76,7 @@ function startSound() {
 function start(selected) {
   startSound();
   startLights();
-  enter(selected, 0);
+  enter(selected, load(`kaccaov-seri-${selected}`));
   next();
 }
 
@@ -172,6 +172,7 @@ function finish(won, text) {
   over = true;
   lights(won ? "win" : 0);
   streak = won ? streak + 1 : 0;
+  save(`kaccaov-seri-${mode}`, streak); // seri sekme kapansa da kalır, sadece yanlışta sıfırlanır
   if (streak > load(`kaccaov-${mode}`)) save(`kaccaov-${mode}`, streak);
   const gen = car.gen && gensOf(car) ? ` · ${labelOf(car, car.gen)}` : "";
   say(isPart() ? `${text} ${partName(car.part)}${car.brand ? ` · ${nameOf(car)}` : ""}` : `${text} ${nameOf(car)}${gen}`, won ? "win" : "lose");
