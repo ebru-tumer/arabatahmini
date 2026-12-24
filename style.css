@@ -32,7 +32,7 @@ h1 { display: flex; margin: 0; min-width: 0; font: italic 800 1.35rem/1 var(--co
 .stat small { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 
 /* Mod seçimi: seans listesi */
-#menu { margin-block: auto; counter-reset: mode; }
+#menu { margin-block: auto; min-height: 0; overflow-y: auto; counter-reset: mode; }
 .lead { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font: italic 700 .85rem var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 .lead::after { content: ""; flex: 1; height: 6px; background: repeating-linear-gradient(115deg, var(--line) 0 3px, transparent 3px 8px); }
 .mode { counter-increment: mode; position: relative; display: flex; align-items: center; gap: 14px; width: 100%; margin-bottom: 8px; padding: 16px 44px 16px 18px; text-align: left; font-weight: 400; clip-path: var(--cut); background: linear-gradient(100deg, var(--panel-2), var(--panel) 70%); box-shadow: inset 3px 0 var(--cyan), inset 0 1px #ffffff0f; }
@@ -72,6 +72,7 @@ figure { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 
 }
 #photo { position: absolute; max-width: none; transition: opacity .2s; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .frame { -webkit-user-drag: none; user-select: none; }
+.patch { position: absolute; display: grid; place-items: center; overflow: hidden; border-radius: 35%; background: #171c24; border: 2px solid var(--yellow); color: var(--yellow); font: italic 800 1.3rem/1 var(--cond); }
 figcaption { flex: none; padding-top: 2px; font-size: .62rem; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 a { color: var(--cyan); }
 

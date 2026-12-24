@@ -8,8 +8,16 @@ const nameOf = car => `${car.brand} ${car.model}`;
 const partOf = id => PARTS.find(p => p.id === id);
 const partName = id => { const p = partOf(id); return p ? `${p.tr} (${p.en})` : id; };
 const isPart = () => mode === "part";
-const labelFor = item => (item.id ? partName(item.id) : nameOf(item));
-const keyOf = photo => (isPart() ? photo.part : nameOf(photo));
+// Anahtar modu: sadece marka tahmin edilir (aynı anahtar bir markanın birçok modelinde kullanılır).
+const isKey = () => mode === "key";
+const BRANDS = [...new Set([...CARS, ...KEYS].map(c => c.brand))].sort((a, b) => a.localeCompare(b, "tr")).map(brand => ({ brand }));
+// Anahtarları birbirine çok benzeyen markalar: aynı gruptan yanlış tahmine ipucu verilir.
+const KEY_GROUPS = ["Volkswagen Audi Skoda Seat Cupra Porsche Lamborghini", "Peugeot Citroen Opel",
+  "Fiat|Alfa Romeo|Jeep", "Hyundai Kia", "Toyota Lexus", "Renault Dacia Nissan", "Jaguar|Land Rover", "BMW Mini"]
+  .map(g => g.split(g.includes("|") ? "|" : " "));
+const sameGroup = (a, b) => KEY_GROUPS.some(g => g.includes(a) && g.includes(b));
+const labelFor = item => (item.id ? partName(item.id) : item.model ? nameOf(item) : item.brand);
+const keyOf = photo => (isPart() ? photo.part : isKey() ? photo.brand : nameOf(photo));
 const shuffle = list => {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {
@@ -34,7 +42,7 @@ function enter(selected, count) {
   $("menu").hidden = true;
   $("game").hidden = false;
   $("stats").hidden = false;
-  $("guess").placeholder = isPart() ? "Parça adı yaz (Türkçe / English)..." : "Marka veya model yaz...";
+  $("guess").placeholder = isPart() ? "Parça adı yaz (Türkçe / English)..." : isKey() ? "Marka yaz..." : "Marka veya model yaz...";
 }
 
 // Mod seçilince kısa start ışığı gösterisi (tıklamayı engellemez).
@@ -91,7 +99,7 @@ function draw() {
     if (car && bag.length > 1 && bag.at(-1) === keyOf(car)) bag.unshift(bag.pop());
   }
   // Mümkünse art arda aynı marka gelmesin (parça modunda marka önemsiz).
-  const i = isPart() ? -1 : bag.findLastIndex(n => !car || !n.startsWith(car.brand + " "));
+  const i = isPart() || isKey() ? -1 : bag.findLastIndex(n => !car || !n.startsWith(car.brand + " "));
   const name = bag.splice(i < 0 ? bag.length - 1 : i, 1)[0];
   if (!queues[name]?.length) queues[name] = shuffle(pool.filter(p => keyOf(p) === name));
   return queues[name].pop();
@@ -115,6 +123,29 @@ function frame() {
   img.style.left = `${-x / cw * 100}%`;
   img.style.top = `${-y / (cw * 3 / 4) * 100}%`;
   img.style.opacity = 1;
+  cover(w, h, x, y, cw);
+}
+
+// Anahtardaki logo ve yazılar cevap verilene kadar yamayla kapatılır.
+// hide: [[x, y, genişlik, yükseklik]] — fotoğrafın yüzdesi.
+function uncover() {
+  document.querySelectorAll(".patch").forEach(p => p.remove());
+}
+
+function cover(w, h, x, y, cw) {
+  uncover();
+  if (over) return;
+  const ch = cw * 3 / 4;
+  for (const [hx, hy, hw, hh] of car.hide || []) {
+    const patch = document.createElement("i");
+    patch.className = "patch";
+    patch.textContent = "?";
+    patch.style.left = `${(hx / 100 * w - x) / cw * 100}%`;
+    patch.style.top = `${(hy / 100 * h - y) / ch * 100}%`;
+    patch.style.width = `${hw / 100 * w / cw * 100}%`;
+    patch.style.height = `${hh / 100 * h / ch * 100}%`;
+    $("photo").after(patch);
+  }
 }
 
 function next(photo) {
@@ -123,6 +154,7 @@ function next(photo) {
   keep();
   tries = TRIES;
   over = false;
+  uncover();
   $("photo").style.opacity = 0;
   $("photo").src = car.url;
   $("credit").textContent = car.license ? `Fotoğraf: ${car.author || "bilinmiyor"}, ${car.license} (kırpılmış olabilir)` : "";
@@ -175,7 +207,9 @@ function finish(won, text) {
   save(`kaccaov-seri-${mode}`, streak); // seri sekme kapansa da kalır, sadece yanlışta sıfırlanır
   if (streak > load(`kaccaov-${mode}`)) save(`kaccaov-${mode}`, streak);
   const gen = car.gen && gensOf(car) ? ` · ${labelOf(car, car.gen)}` : "";
-  say(isPart() ? `${text} ${partName(car.part)}${car.brand ? ` · ${nameOf(car)}` : ""}` : `${text} ${nameOf(car)}${gen}`, won ? "win" : "lose");
+  const answer = isPart() ? `${partName(car.part)}${car.brand ? ` · ${nameOf(car)}` : ""}`
+    : isKey() ? `${car.brand}${car.model ? ` · ${car.model}` : ""}` : `${nameOf(car)}${gen}`;
+  say(`${text} ${answer}`, won ? "win" : "lose");
   $("genpick").hidden = true;
   frame();
   if (car.page) {
@@ -237,23 +271,24 @@ function submit(guess) {
   const sameBrand = !part && guess.brand === car.brand;
   // Fiat Egea, yurt dışında Tipo adıyla satılır: ikisi de doğru sayılır.
   const same = model => (model === "Tipo" ? "Egea" : model);
-  const correct = part ? guess.part === car.part : sameBrand && same(guess.model) === same(car.model);
-  const text = part ? partName(guess.part) : nameOf(guess);
+  const correct = part ? guess.part === car.part : sameBrand && (isKey() || same(guess.model) === same(car.model));
+  const group = isKey() && !correct && sameGroup(guess.brand, car.brand);
+  const text = part ? partName(guess.part) : labelFor(guess);
   const item = document.createElement("li");
-  item.textContent = `${correct ? "✅" : sameBrand ? "🟡" : "❌"} ${text}`;
-  item.className = correct ? "hit" : sameBrand ? "near" : "miss";
+  item.textContent = `${correct ? "✅" : sameBrand || group ? "🟡" : "❌"} ${text}`;
+  item.className = correct ? "hit" : sameBrand || group ? "near" : "miss";
   item.title = text;
   $("history").prepend(item);
   $("guess").value = "";
   close();
   round.guesses.push(part ? { part: guess.part } : { brand: guess.brand, model: guess.model });
   keep();
-  if (correct) return !part && gensOf(car) ? askGen() : finish(true, "Doğru!");
+  if (correct) return !part && !isKey() && gensOf(car) ? askGen() : finish(true, "Doğru!");
 
   tries--;
   lights(tries);
   if (tries === 0) finish(false, "Bilemedin. Cevap:");
-  else say(`${sameBrand ? "Marka doğru, model yanlış." : "Yanlış."} ${tries} hakkın kaldı.`, "lose");
+  else say(`${sameBrand ? "Marka doğru, model yanlış." : group ? "Aynı grup, başka marka." : "Yanlış."} ${tries} hakkın kaldı.`, "lose");
 }
 
 const choose = item => submit(item.id ? { part: item.id } : item);
@@ -275,6 +310,8 @@ function suggest() {
   // Parça modunda Türkçe ad, İngilizce ad ve takma adların hepsi aranır.
   matches = isPart()
     ? PARTS.filter(p => [p.tr, p.en, ...p.alias].some(n => fits(norm(n))))
+    : isKey()
+    ? BRANDS.filter(b => fits(norm(b.brand)))
     : CARS.filter(car => fits(norm(nameOf(car))));
   active = 0;
   render();
@@ -292,7 +329,7 @@ function render() {
   }));
   if (!matches.length) {
     const li = document.createElement("li");
-    li.textContent = isPart() ? "Eşleşen parça yok" : "Eşleşen araba yok";
+    li.textContent = isPart() ? "Eşleşen parça yok" : isKey() ? "Eşleşen marka yok" : "Eşleşen araba yok";
     list.append(li);
   }
   list.hidden = false;
