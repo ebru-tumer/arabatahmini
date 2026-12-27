@@ -36,5 +36,5 @@ const CARS = Object.entries({
   "Togg": "T10F,T10X",
   "Toyota": "Auris,Avensis,Aygo,C-HR,Camry,Corolla,Corolla Cross,Hilux,Land Cruiser,Prius,RAV4,Supra,Yaris,Yaris Cross,GR Yaris",
   "Volkswagen": "Amarok,Arteon,Beetle,Caddy,Golf,Jetta,Passat,Polo,Scirocco,T-Cross,T-Roc,Taigo,Tiguan,Touareg,up!,Golf GTD,Golf GTI,Golf R",
-  "Volvo": "C30,S40,S60,S90,V40,V60,XC40,XC60,XC90"
+  "Volvo": "C30,EX40,S40,S60,S90,V40,V60,XC40,XC60,XC90"
 }).flatMap(([brand, models]) => models.split(",").map(model => ({ brand, model })));
