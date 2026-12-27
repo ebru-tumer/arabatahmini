@@ -20,6 +20,7 @@
 
     <section id="menu">
       <p class="lead">Seans seç · Işıklar sönünce başla</p>
+      <label id="hard-row"><input id="hard" type="checkbox"> <b>Zor mod</b> <span>fotoğraflar dönük gelir</span></label>
       <button class="mode" type="button" data-mode="wheel">
         <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="5"/><path d="M5 22h14M29 22h14M24 29v15"/></svg>
         <span><strong>Direksiyon</strong><span>Sadece direksiyona bakarak tanı.</span></span>
@@ -41,7 +42,7 @@
     <section id="game" hidden>
       <div id="shift" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <figure>
-        <div class="stage"><div class="frame"><img id="photo" draggable="false" alt="Tahmin edilecek araba" referrerpolicy="no-referrer"></div></div>
+        <div class="stage"><div class="frame"><div id="view"><img id="photo" draggable="false" alt="Tahmin edilecek araba" referrerpolicy="no-referrer"></div></div></div>
         <figcaption id="credit"></figcaption>
       </figure>
 
@@ -63,6 +64,7 @@
   <script src="cars.js"></script>
   <script src="photos.js"></script>
   <script src="keys.js"></script>
+  <script src="focus.js"></script>
   <script src="gens.js"></script>
   <script src="parts.js"></script>
   <script src="game.js"></script>

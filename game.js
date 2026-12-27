@@ -42,7 +42,7 @@ function enter(selected, count) {
   $("menu").hidden = true;
   $("game").hidden = false;
   $("stats").hidden = false;
-  $("guess").placeholder = isPart() ? "Parça adı yaz (Türkçe / English)..." : isKey() ? "Marka yaz..." : "Marka veya model yaz...";
+  $("guess").placeholder = isPart() ? "Parça adı (en az 3 harf, TR / EN)..." : isKey() ? "Marka yaz..." : "Marka veya model yaz...";
 }
 
 // Mod seçilince kısa start ışığı gösterisi (tıklamayı engellemez).
@@ -106,14 +106,26 @@ function draw() {
 }
 
 // crop: [x, y, genişlik] — fotoğrafın yüzdesi olarak gösterilecek 4:3 alan.
+// Parça modu: ilk hakta karenin yaklaşık yarısı görünür, her yanlışta uzaklaşır.
+const PART_ZOOM = { 3: .55, 2: .75, 1: 1 };
+
 function frame() {
   const img = $("photo");
   const w = img.naturalWidth, h = img.naturalHeight;
+  if (!img.complete || !w) return;
+  turn();
   let cw, x, y;
   if (car.crop && !over) {
     cw = car.crop[2] / 100 * w;
     x = car.crop[0] / 100 * w;
     y = car.crop[1] / 100 * h;
+    if (isPart()) {
+      const small = cw * PART_ZOOM[tries];
+      const [fx, fy] = FOCUS[`${car.url}|${car.part}`] || [.5, .5];
+      x += (cw - small) * fx;
+      y += (cw - small) * 3 / 4 * fy;
+      cw = small;
+    }
   } else {
     cw = Math.max(w, h * 4 / 3);
     x = (w - cw) / 2;
@@ -124,6 +136,11 @@ function frame() {
   img.style.top = `${-y / (cw * 3 / 4) * 100}%`;
   img.style.opacity = 1;
   cover(w, h, x, y, cw);
+}
+
+// Zor mod: cevap verilene kadar fotoğraf (yamalarıyla birlikte) dönük durur.
+function turn() {
+  $("view").style.transform = !over && round?.turn ? `rotate(${round.turn}deg)` : "";
 }
 
 // Anahtardaki logo ve yazılar cevap verilene kadar yamayla kapatılır.
@@ -148,15 +165,17 @@ function cover(w, h, x, y, cw) {
   }
 }
 
-function next(photo) {
+function next(photo, angle) {
   car = photo?.url ? photo : draw();
-  round = { mode, url: car.url, streak, guesses: [], skipped: false };
+  const spin = $("hard").checked ? 90 * (1 + Math.floor(Math.random() * 3)) : 0;
+  round = { mode, url: car.url, streak, guesses: [], skipped: false, turn: photo?.url ? angle : spin };
   keep();
   tries = TRIES;
   over = false;
   uncover();
   $("photo").style.opacity = 0;
-  $("photo").src = car.url;
+  // Parça modunda çok yaklaşıldığı için büyük küçük resim istenir; yoksa 960'lığa dönülür.
+  $("photo").src = isPart() ? car.url.replace("/960px-", "/1920px-") : car.url;
   $("credit").textContent = car.license ? `Fotoğraf: ${car.author || "bilinmiyor"}, ${car.license} (kırpılmış olabilir)` : "";
   lights(TRIES);
   say(`${TRIES} tahmin hakkın var.`);
@@ -180,7 +199,7 @@ function resume() {
   const photo = saved && PHOTOS.find(p => p.url === saved.url && p.mode === saved.mode);
   if (!photo) return;
   enter(saved.mode, saved.streak);
-  next(photo);
+  next(photo, saved.turn);
   saved.guesses.forEach(submit);
   if (saved.skipped) skip();
 }
@@ -287,8 +306,9 @@ function submit(guess) {
 
   tries--;
   lights(tries);
-  if (tries === 0) finish(false, "Bilemedin. Cevap:");
-  else say(`${sameBrand ? "Marka doğru, model yanlış." : group ? "Aynı grup, başka marka." : "Yanlış."} ${tries} hakkın kaldı.`, "lose");
+  if (tries === 0) return finish(false, "Bilemedin. Cevap:");
+  if (part) frame(); // biraz uzaklaş
+  say(`${sameBrand ? "Marka doğru, model yanlış." : group ? "Aynı grup, başka marka." : "Yanlış."} ${tries} hakkın kaldı.`, "lose");
 }
 
 const choose = item => submit(item.id ? { part: item.id } : item);
@@ -301,7 +321,8 @@ function close() {
 
 function suggest() {
   const words = norm($("guess").value).split(" ").filter(Boolean);
-  if (!words.length) return close();
+  // Parça modunda listeye bakıp seçilmesin diye öneriler 3 harften sonra açılır.
+  if (!words.length || (isPart() && words.join("").length < 3)) return close();
   // Yazılan her parça, marka veya model adındaki bir kelimenin başıyla eşleşmeli.
   const fits = name => {
     const parts = name.split(" ");
@@ -365,6 +386,11 @@ function skip() {
 $("skip").addEventListener("click", skip);
 $("next").addEventListener("click", next);
 $("photo").addEventListener("load", frame);
+$("photo").addEventListener("error", () => {
+  if ($("photo").getAttribute("src") !== car.url) $("photo").src = car.url;
+});
+try { $("hard").checked = localStorage.getItem("kaccaov-zor") === "1"; } catch {}
+$("hard").addEventListener("change", () => save("kaccaov-zor", $("hard").checked ? 1 : 0));
 document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => start(b.dataset.mode)));
 $("home").addEventListener("click", () => {
   $("menu").hidden = false;
